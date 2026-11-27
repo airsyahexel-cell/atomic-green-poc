@@ -1,0 +1,9 @@
+# Foundry build output
+out/
+cache/
+broadcast/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  local-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - name: Run local regression suite
+        run: forge test --no-match-contract ForkReplayTest -vv
+
+  fork-replay:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - name: Run exact Arbitrum replay
+        run: forge test --match-contract ForkReplayTest -vv
+        env:
+          # Add this repository secret to run the optional fork test.
+          # When it is absent, the fork suite skips itself.
+          ARB_RPC_URL: ${{ secrets.ARB_RPC_URL }}
